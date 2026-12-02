@@ -27,9 +27,20 @@
   shared agent table.
 - The walk guide matches the one on the `i2e-fable-opus-lean` branch except for the
   role names; its script ran unchanged there against a local test page.
-- These are instruction and tooling changes. The four new agents have not run, and no
-  live workflow run has used the lean profile. No cost saving is claimed from these
-  checks.
+- `python3 scripts/install.py --skill i2e-opus-sonnet --update` replaced the
+  user-level skill and agents next to the lean `i2e-fable-opus` install and kept the
+  previous copy in a timestamped backup; `--check` reports both skills as current.
+  The four new agent types were not yet available in the turn that installed them
+  ("Agent type ... not found").
+- In the next turn, each of the four new agents answered a one-line smoke test with
+  its pinned model: `claude-opus-5-5` for the plan check and the lean reviewer, and
+  `claude-sonnet-5-5` for the worker and the walker. Effort is not visible from inside
+  an agent. The worker and the walker, which get every tool but Agent, each used about
+  45K tokens for the one-line answer in that environment, against about 7K to 8K for
+  the read-only Opus agents; the difference is the tool definitions they load.
+- These are instruction and tooling changes. Apart from these smoke tests, no
+  subagent from this version has run, and no live workflow run has used the lean
+  profile. No cost saving is claimed from these checks.
 - Published as the `i2e-opus-sonnet-lean` branch. The `i2e-opus-sonnet` branch is
   unchanged.
 
