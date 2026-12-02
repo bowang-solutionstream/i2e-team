@@ -87,7 +87,8 @@ reach the running app and its test data, the sizes, the output folder, the priva
 run directory, and the absolute path of the [walk guide](walk.md). Use the folder
 that the repository uses for walk screenshots, such as `specs/<feature>/walk/`. If it
 has none, use `walk/` in the private run directory, and ask the user before you commit
-images.
+images. For a change with no user-facing or integration behavior, record why there is
+no walk.
 
 A FAIL row is a defect for the working session to fix; it is not a reason to retake
 the screenshot. After the fix, continue the same walker to run its walk again.

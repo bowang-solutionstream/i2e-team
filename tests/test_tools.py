@@ -20,13 +20,13 @@ MAIN_NAME = "i2e-fable-opus"
 SONNET_NAME = "i2e-opus-sonnet"
 # Each skill has its own branch of i2e-team, and every branch carries these tests.
 PRESENT = {path.name for path in (REPO / "skills").iterdir() if path.is_dir()} if (REPO / "skills").is_dir() else set()
-SONNET_AGENTS = {"i2e-opus-lead": "claude-opus-5-5", "i2e-sonnet-implementer": "claude-sonnet-5-5"}
 LIFECYCLE = Path("references") / "lifecycle"
 SHARED_GUIDE = Path("references") / "library.md"
 PLANNER = "i2e-fable-planner"
 IMPLEMENTER = "i2e-opus-implementer"
 AUDITOR = "i2e-opus-security-auditor"
 WALKER = "i2e-sonnet-walker"
+SONNET_WALKER = "i2e-sonnet-lean-walker"
 READ_ONLY = "Read, Grep, Glob"
 REPORT_DENY = "Edit, Write, NotebookEdit, Bash, Agent, WebFetch, WebSearch"
 # Agent name -> (model, tools, disallowedTools); None omits the tools field.
@@ -41,8 +41,17 @@ AGENTS = {
     "i2e-sonnet-worker": ("claude-sonnet-5-5", None, "Agent"),
     WALKER: ("claude-sonnet-5-5", None, "Agent"),
 }
+# The i2e-opus-sonnet agents, in the same form.
+SONNET_AGENTS = {
+    "i2e-opus-lead": ("claude-opus-5-5", None, None),
+    "i2e-sonnet-implementer": ("claude-sonnet-5-5", None, None),
+    "i2e-opus-plan-check": ("claude-opus-5-5", READ_ONLY, REPORT_DENY),
+    "i2e-opus-lean-reviewer": ("claude-opus-5-5", READ_ONLY, REPORT_DENY),
+    "i2e-sonnet-lean-worker": ("claude-sonnet-5-5", None, "Agent"),
+    SONNET_WALKER: ("claude-sonnet-5-5", None, "Agent"),
+}
 # Agents pinned below max effort; every other agent pins max.
-EFFORTS = {WALKER: "high"}
+EFFORTS = {WALKER: "high", SONNET_WALKER: "high"}
 VALID_PROPERTY = """---
 id: prop-json-round-trip
 kind: property
@@ -84,6 +93,21 @@ Reload the page with a draft open and confirm the draft returns.
 ## Why it flags
 
 Lost drafts were missed twice before.
+"""
+
+
+def agent_text(name: str, model: str, effort: str = "max", tools: str | None = None,
+               denied: str | None = None, extra: str = "") -> str:
+    """A minimal subagent definition with the given pins and tool limits."""
+    tools_line = f"tools: {tools}\n" if tools is not None else ""
+    denied_line = f"disallowedTools: {denied}\n" if denied is not None else ""
+    return f"""---
+name: {name}
+description: Perform one role in the issue workflow.
+model: {model}
+effort: {effort}
+{tools_line}{denied_line}{extra}---
+Follow the delegated contract.
 """
 
 
@@ -184,16 +208,7 @@ Follow the [role instructions](references/roles.md) and [task form](templates/ta
 
     def write_agent(self, name: str, model: str, effort: str = "max", tools: str | None = None,
                     denied: str | None = None, extra: str = "") -> None:
-        tools_line = f"tools: {tools}\n" if tools is not None else ""
-        denied_line = f"disallowedTools: {denied}\n" if denied is not None else ""
-        self.write(self.main / "agents" / f"{name}.md", f"""---
-name: {name}
-description: Perform one role in the issue workflow.
-model: {model}
-effort: {effort}
-{tools_line}{denied_line}{extra}---
-Follow the delegated contract.
-""")
+        self.write(self.main / "agents" / f"{name}.md", agent_text(name, model, effort, tools, denied, extra))
 
     def test_valid_package_and_cwd_independent_install(self) -> None:
         self.cli("validate.py")
@@ -560,15 +575,9 @@ description: Lead with Opus and implement with Sonnet.
 
 Follow the [task form](templates/task.md).
 """)
-        for name, model in SONNET_AGENTS.items():
-            self.write(target / "agents" / f"{name}.md", f"""---
-name: {name}
-description: Perform one role in the issue workflow.
-model: {model}
-effort: max
----
-Follow the delegated contract.
-""")
+        for name, (model, tools, denied) in SONNET_AGENTS.items():
+            self.write(target / "agents" / f"{name}.md",
+                       agent_text(name, model, EFFORTS.get(name, "max"), tools, denied))
         self.write(target / "references" / "verification-loops.md", "# Loops\n\nDisprove rules first.\n")
         shutil.copy2(self.main / SHARED_GUIDE, target / SHARED_GUIDE)
         self.write(target / "templates" / "task.md", "# Task\n\nRecord the concrete goal and acceptance evidence.\n")
@@ -582,8 +591,7 @@ Follow the delegated contract.
         self.assertIn(f"Validated: {SONNET_NAME}", result.stdout)
         self.install("--skill", SONNET_NAME)
         agents = self.dest / "agents" / SONNET_NAME
-        self.assertEqual({file.name for file in agents.iterdir()},
-                         {"i2e-opus-lead.md", "i2e-sonnet-implementer.md"})
+        self.assertEqual({file.name for file in agents.iterdir()}, {f"{name}.md" for name in SONNET_AGENTS})
         extra = self.dest / "skills" / SONNET_NAME / "private.txt"
         self.write(extra, "Original local customization.\n")
         self.install("--skill", SONNET_NAME, "--update")
@@ -710,6 +718,38 @@ class SonnetPackageTests(ToolTestCase):
                 self.assertFalse(self.dest.exists())
         lead.write_text(original, encoding="utf-8")
         self.cli("validate.py")
+
+    def test_sonnet_lean_agents_keep_their_limits(self) -> None:
+        cases = (
+            ("i2e-opus-plan-check", "tools: Read, Grep, Glob\n", "tools: Read, Grep, Glob, Edit\n",
+             "must be report-only"),
+            ("i2e-opus-lean-reviewer", "disallowedTools: Edit, ", "disallowedTools: ", "must list"),
+            ("i2e-sonnet-lean-worker", "disallowedTools: Agent\n", "disallowedTools: WebFetch\n", "must list"),
+            (SONNET_WALKER, "effort: high\n", "effort: max\n", "must pin"),
+        )
+        for name, old, new, message in cases:
+            path = self.main / "agents" / f"{name}.md"
+            original = path.read_text(encoding="utf-8")
+            with self.subTest(name=name):
+                self.assertIn(old, original)
+                path.write_text(original.replace(old, new, 1), encoding="utf-8")
+                result = self.cli("validate.py", success=False)
+                self.assertIn(f"Subagent {name} {message}", result.stderr)
+            path.write_text(original, encoding="utf-8")
+        self.cli("validate.py")
+
+
+class SharedValidatorTests(ToolTestCase):
+    """Checks that hold on every branch, whichever skill it carries."""
+
+    def test_an_agent_name_belongs_to_one_skill(self) -> None:
+        script = self.repo / "scripts" / "validate.py"
+        source = script.read_text(encoding="utf-8")
+        duplicated = source.replace('"i2e-sonnet-lean-worker": (', '"i2e-sonnet-worker": (', 1)
+        self.assertNotEqual(duplicated, source)
+        script.write_text(duplicated, encoding="utf-8")
+        result = self.cli("validate.py", success=False)
+        self.assertIn("An agent name is used by more than one skill", result.stderr)
 
 
 class LibraryToolTests(ToolTestCase):

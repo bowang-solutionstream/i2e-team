@@ -1,5 +1,23 @@
 # Validation evidence
 
+## Paired with i2e-opus-sonnet-lean — 2026-12-02
+
+- The `i2e-opus-sonnet-lean` branch gives `i2e-opus-sonnet` a lean profile with the
+  same design, and shares this branch's validator and tests. The validator pins its
+  four new agents (`i2e-opus-plan-check`, `i2e-opus-lean-reviewer`,
+  `i2e-sonnet-lean-worker`, and `i2e-sonnet-lean-walker`) and now refuses an agent
+  name that two skills use.
+- `python3 scripts/validate.py` passes, and the tests pass: 49 run, and the 4 that
+  need the `i2e-opus-sonnet` skill are skipped. The first run of the shared tests here
+  failed because a test still expected only the two earlier `i2e-opus-sonnet` agents;
+  it now takes them from the shared agent table.
+- With both lean bundles in one copy of the repository, `validate.py` passes for both
+  skills, all 49 tests run with none skipped, and the installer puts both skills side
+  by side in an empty Claude config directory, where `--check` passes and the 15
+  installed agent names are all different.
+- The lean guide now says to record why there is no walk when a change has no
+  user-facing or integration behavior, as the `i2e-opus-sonnet` lean guide does.
+
 ## Lean profile — 2026-12-02
 
 - At the owner's request, `i2e-fable-opus` gained a lean profile, now the default for
