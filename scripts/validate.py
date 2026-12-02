@@ -45,6 +45,10 @@ SKILLS = {
         "agents": {
             "i2e-opus-lead": (*OPUS, None, None),
             "i2e-sonnet-implementer": (*SONNET, None, None),
+            "i2e-opus-plan-check": (*OPUS, READ_ONLY_TOOLS, REPORT_ONLY_DENIED),
+            "i2e-opus-lean-reviewer": (*OPUS, READ_ONLY_TOOLS, REPORT_ONLY_DENIED),
+            "i2e-sonnet-lean-worker": (*SONNET, None, WORKER_DENIED),
+            "i2e-sonnet-lean-walker": (*SONNET_WALK, None, WORKER_DENIED),
         },
     },
 }
@@ -356,6 +360,10 @@ def selected_skills(root: Path, names: list[str] | None = None) -> list[str]:
 
 
 def validate_suite(root: Path = REPO_ROOT, names: list[str] | None = None) -> list[Path]:
+    # Installed subagents share one namespace, so each agent name belongs to one skill.
+    agents = [name for spec in SKILLS.values() for name in spec["agents"]]
+    if len(agents) != len(set(agents)):
+        raise ValidationError("An agent name is used by more than one skill")
     bundles = [bundle for name in selected_skills(root, names)
                for bundle in validate_package(root, skill_name=name)]
     if len({(bundle / SHARED_GUIDE).read_bytes() for bundle in bundles}) > 1:

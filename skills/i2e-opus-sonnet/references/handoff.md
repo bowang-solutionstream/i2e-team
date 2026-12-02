@@ -12,7 +12,8 @@ when performed. Omit empty fields. Distinguish complete, incomplete required pro
 and work blocked on a concrete decision or access constraint. Name the end-to-end
 flows, properties, and differential checks run, with their evidence and any proof
 gap, the library entries added or updated, and any rules proposed for repeated
-misses.
+misses. For a lean run, report what the
+[lean profile guide](lean-profile.md#close-the-run) lists, with the proof table first.
 
 For an interrupted task, preserve a compact continuation record: current revision,
 owned scope, completed criteria, still-valid checks, pending repairs, next action,

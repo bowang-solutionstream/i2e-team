@@ -49,13 +49,19 @@ and give each new review round the earlier round's findings. Confirm that
 user-facing behavior has end-to-end evidence and that no check that judges the
 change was weakened without the contract allowing it.
 
-Scale review to risk. The Opus lead can review normal Sonnet work. Use a fresh
-Opus reviewer for consequential or hard-to-reverse changes. Review should identify
+Scale review to risk. In the full profile, the Opus lead can review normal Sonnet
+work, and a fresh Opus reviewer checks consequential or hard-to-reverse changes. In
+the lean profile, one fresh `i2e-opus-lean-reviewer` gives the only review round, and
+the run closes as the [lean profile guide](lean-profile.md#close-the-run) describes.
+Review should identify
 concrete failures and necessary repairs; distinguish optional preferences from
 blocking defects. Approval means requirements and proof are satisfied with no
 unresolved material defect; it does not mean the code is perfect.
 
 The final reviewer reviews the final patch after repairs, reusing still-valid
-evidence. A required failed or missing check never becomes a completed task merely
+evidence. In a lean run, the reviewer's APPROVE covers the must-fix fixes it
+described when each one is proven by its test or walk step on the final candidate;
+report that those fixes were not reviewed again. A required failed or missing check
+never becomes a completed task merely
 because it was documented accurately. A completed local implementation can still
 have an explicitly separate, unrequested deployment phase.

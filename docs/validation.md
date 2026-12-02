@@ -1,5 +1,38 @@
 # Validation evidence
 
+## Lean profile — 2026-12-02
+
+- At the owner's request, `i2e-opus-sonnet` gained a lean profile, now the default for
+  implementation, with the same design as the lean profile of `i2e-fable-opus` on the
+  `i2e-fable-opus-lean` branch. The Opus lead writes the spec, plan, and task list; a
+  fresh Opus plan check reads them before code; one continuing Sonnet worker builds
+  the tasks, with more only for parallel groups on separate files; a Sonnet walker
+  saves numbered screenshots and a proof table; and one fresh Opus review round closes
+  the run. The full profile is the earlier workflow and runs on request. The bundle
+  went from two subagents to six: `i2e-opus-plan-check` and `i2e-opus-lean-reviewer`
+  (Opus 5.5, max, read-only), `i2e-sonnet-lean-worker` (Sonnet 5.5, max), and
+  `i2e-sonnet-lean-walker` (Sonnet 5.5, high). Their names differ from the Fable and
+  Opus lean agents, so both skills can be installed together.
+- The shared validator pins the four new agents and now refuses an agent name that
+  two skills use. `python3 scripts/validate.py` passes, and the tests pass: 49 run,
+  and the 41 that need the `i2e-fable-opus` skill are skipped. Three defects
+  introduced into the validator one at a time (no name check, the walker pinned at
+  `max`, the plan check allowed Bash and Edit) were each caught by the tests on this
+  branch.
+- With both lean bundles in one copy of the repository, `validate.py` passes for both
+  skills, all 49 tests run with none skipped, and the installer puts both skills side
+  by side in an empty Claude config directory, where `--check` passes and the 15
+  installed agent names are all different. That run found a shared test that still
+  expected only the two earlier agents of this skill; it now takes them from the
+  shared agent table.
+- The walk guide matches the one on the `i2e-fable-opus-lean` branch except for the
+  role names; its script ran unchanged there against a local test page.
+- These are instruction and tooling changes. The four new agents have not run, and no
+  live workflow run has used the lean profile. No cost saving is claimed from these
+  checks.
+- Published as the `i2e-opus-sonnet-lean` branch. The `i2e-opus-sonnet` branch is
+  unchanged.
+
 ## Published to i2e-team — 2026-11-19
 
 - This branch holds `i2e-opus-sonnet` with the installer, validator, tests, and
