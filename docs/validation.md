@@ -1,5 +1,47 @@
 # Validation evidence
 
+## Lean profile — 2026-12-02
+
+- At the owner's request, `i2e-fable-opus` gained a lean profile, now the default for
+  implementation. One Opus session scopes, specs, builds, and proves the change; a
+  fresh Fable plan check reads the spec, plan, and tasks before any code; Sonnet
+  workers take only delegated task groups; a Sonnet walker saves numbered screenshots
+  and a proof table; and one Fable review round closes the run. The full profile is
+  unchanged and runs on request. The bundle went from five subagents to nine:
+  `i2e-fable-plan-check` and `i2e-fable-lean-reviewer` (Fable 5.2, max, read-only),
+  `i2e-sonnet-worker` (Sonnet 5.5, max), and `i2e-sonnet-walker` (Sonnet 5.5, high).
+- `python3 scripts/validate.py` passes, and the tests pass: 47 run, and the 3 that
+  need the `i2e-opus-sonnet` skill are skipped. A new test checks that the walker's
+  `high` pin is enforced; a copy whose validator and walker pinned `max` instead
+  failed it.
+- The DevTools Protocol script in `references/walk.md` ran with Node 26 and headless
+  Chrome against a local test page. It typed and submitted a form with real key
+  events, opened a tab with a hit-tested click, kept state across a reload, saved four
+  screenshots with the page's console error recorded beside them, and stopped on a
+  missing element with a failure screenshot and exit code 1. After its example walk
+  was changed to a generic notes app, the script was extracted from the guide and ran
+  unchanged against a local notes page: it opened New note, typed a title, pressed
+  Enter, waited for Saved, and found the note again after a reload, with two
+  screenshots and no console errors.
+- The shared validator and tests were mirrored onto the `i2e-opus-sonnet-lean`
+  branch, where `validate.py` passes and the tests pass (47 run, 41 skipped).
+- `python3 scripts/install.py --skill i2e-fable-opus --update` replaced the user-level
+  skill and agents and kept the previous copy in a timestamped backup; `--check`
+  reports both as current. The session that installed it listed the new skill
+  description at once, but the four new agent types were not yet available in that
+  turn ("Agent type ... not found").
+- In a later turn, each of the four new agents answered a one-line smoke test with its
+  pinned model: `claude-fable-5-2` for the plan check and the lean reviewer, and
+  `claude-sonnet-5-5` for the worker and the walker. Effort is not visible from inside
+  an agent. The worker and the walker, which get every tool but Agent, each used about
+  45K tokens for the one-line answer in that environment, against about 8K for the
+  read-only Fable agents; the difference is the tool definitions they load.
+- These are instruction and tooling changes. Apart from these smoke tests, no
+  subagent from this version has run, and no live workflow run has used the lean
+  profile. No cost saving is claimed from these checks.
+- Published as the `i2e-fable-opus-lean` branch. The `i2e-fable-opus` branch is
+  unchanged.
+
 ## Published to i2e-team — 2026-11-19
 
 - This branch holds `i2e-fable-opus` with the installer, validator, tests, and

@@ -1,12 +1,33 @@
 # I2E Team
 
-The `i2e-fable-opus` branch contains the Fable and Opus Issue-to-Edit workflow for
-Claude Code. Install it, then invoke `/i2e-fable-opus` with the issue, pull request,
-or change you want delivered. Each workflow in this collection has its own branch:
-[`i2e-opus-sonnet`](https://github.com/bowang-solutionstream/i2e-team/tree/i2e-opus-sonnet)
-holds the Opus and Sonnet workflow for Claude Code, and
+The `i2e-fable-opus-lean` branch contains the Fable and Opus Issue-to-Edit workflow
+for Claude Code, with the lean profile as its default. Install it, then invoke
+`/i2e-fable-opus` with the issue, pull request, or change you want delivered. Each
+workflow in this collection has its own branch:
+[`i2e-fable-opus`](https://github.com/bowang-solutionstream/i2e-team/tree/i2e-fable-opus)
+holds this workflow without the lean profile;
+[`i2e-opus-sonnet-lean`](https://github.com/bowang-solutionstream/i2e-team/tree/i2e-opus-sonnet-lean)
+and [`i2e-opus-sonnet`](https://github.com/bowang-solutionstream/i2e-team/tree/i2e-opus-sonnet)
+hold the Opus and Sonnet workflow for Claude Code with and without it; and
 [`i2e-astra-sol`](https://github.com/bowang-solutionstream/i2e-team/tree/i2e-astra-sol)
-the Astra and Sol workflow for Codex.
+holds the Astra and Sol workflow for Codex.
+
+The default **lean profile** keeps one Opus session from scoping to proof and spends
+the Fable and Sonnet calls where they find the most:
+
+| Step | Agent | Responsibility |
+| --- | --- | --- |
+| 1 | Opus 5.5 working session | Fetch the library, scope the issue, and write the spec, plan, and task list. |
+| 2 | Fresh Fable 5.2 Max plan check | Before any code, check that every deliverable has a deciding check, look for a simpler path, and find how the riskiest decisions, at most two, break. |
+| 3 | Opus 5.5 working session, with fresh Sonnet 5.5 Max workers for delegated task groups | Build test-first. |
+| 4 | Fresh Sonnet 5.5 High walker | Walk the running app through each deliverable, and save numbered screenshots with a proof table. |
+| 5 | Fresh Fable 5.2 Max reviewer | Give the one review round. The session fixes the Critical, Required, and functional Optional findings, proves each fix, and runs the tests and the walk again. |
+
+You see the proof table and the screenshots before the pull request opens. The lean
+profile has no doubt review, no security audit, and no second review round.
+
+The **full profile** runs when you ask for it, or when you agree to it for a migration,
+a saved format, an access boundary, a public API, or another hard-to-reverse change:
 
 | Step | Agent | Responsibility |
 | --- | --- | --- |
@@ -31,11 +52,13 @@ not an official upstream release or endorsement.
 ## Start on another machine
 
 You need Git, Python 3.10 or later, and Claude Code with subagent support and access
-to `claude-fable-5-2` and `claude-opus-5-5` at `max` effort.
+to `claude-fable-5-2`, `claude-opus-5-5`, and `claude-sonnet-5-5`. The lean walk also
+needs Node 22 or later and Chrome or Chromium, unless the project has its own
+end-to-end setup.
 
 ```sh
-git clone --branch i2e-fable-opus https://github.com/bowang-solutionstream/i2e-team.git i2e-fable-opus
-cd i2e-fable-opus
+git clone --branch i2e-fable-opus-lean https://github.com/bowang-solutionstream/i2e-team.git i2e-fable-opus-lean
+cd i2e-fable-opus-lean
 python3 scripts/install.py
 python3 scripts/install.py --check
 ```
@@ -45,6 +68,15 @@ definitions to `agents/i2e-fable-opus` inside `$CLAUDE_CONFIG_DIR`, or `~/.claud
 when that is unset, so every Claude Code session can use them. It has no third-party
 dependency, does not contact the network, and changes no settings. Start a new
 Claude Code session afterwards to load the skill and agents.
+
+This branch and the `i2e-fable-opus` branch install the same skill name, so one
+replaces the other. To switch, run `python3 scripts/install.py --update` from the
+branch you want; the installer keeps the replaced copy in a backup.
+
+The lean profile keeps its state in the spec files, so it works best when Claude Code
+compacts long sessions well before the 1M-token limit. Set an auto-compact window of
+about 400K tokens, for example `"autoCompactWindow": 400000` in
+`~/.claude/settings.json`.
 
 ## The shared property and rule library
 
@@ -69,7 +101,8 @@ what it replaced. `--dry-run` previews without writing, and `--check` is read-on
 Edit the sources under `skills/`, not an installed copy, and do not edit the pinned
 guides under `skills/i2e-fable-opus/references/lifecycle/`. The `scripts/`,
 `tests/`, and `library-template/` folders and the skill's `references/library.md`
-are shared with the `i2e-opus-sonnet` branch: make the same change on both branches.
+are shared with the `i2e-opus-sonnet-lean` branch: make the same change on both
+branches.
 
 ```sh
 python3 scripts/validate.py

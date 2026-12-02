@@ -1,6 +1,6 @@
 ---
 name: i2e-fable-planner
-description: Fable 5.2 max-effort planner for the i2e-fable-opus Issue-to-Edit workflow. Use only when that workflow requests the substantive initial plan and test strategy, or a material replan.
+description: Fable 5.2 max-effort planner for the full profile of the i2e-fable-opus Issue-to-Edit workflow. Use only when a full-profile run requests the substantive initial plan and test strategy, or a material replan.
 model: claude-fable-5-2
 effort: max
 tools: Read, Grep, Glob

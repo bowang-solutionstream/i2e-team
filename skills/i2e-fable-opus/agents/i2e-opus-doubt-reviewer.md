@@ -1,6 +1,6 @@
 ---
 name: i2e-opus-doubt-reviewer
-description: Opus 5.5 max-effort fresh doubt reviewer for the i2e-fable-opus Issue-to-Edit workflow. Use only for a doubt review the user approved, to challenge one hard-to-reverse decision before work that depends on it.
+description: Opus 5.5 max-effort fresh doubt reviewer for the i2e-fable-opus Issue-to-Edit workflow. Use only for a doubt review the user approved in a full-profile run, to challenge one hard-to-reverse decision before work that depends on it.
 model: claude-opus-5-5
 effort: max
 tools: Read, Grep, Glob

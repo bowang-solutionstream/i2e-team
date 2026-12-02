@@ -37,6 +37,9 @@ For a full-profile run, also report:
 - library entries added or updated, misses found, and any rules proposed as
   separate changes.
 
+For a lean run, report what the [lean profile guide](lean-profile.md#close-the-run)
+lists, with the proof table first.
+
 Missing proof stays missing and unknown usage stays unknown; do not convert either
 to zero. A consistency check or installation check does not prove model execution
 or runtime behavior, and green tests do not prove browser behavior, delivery, or

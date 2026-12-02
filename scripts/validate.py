@@ -15,6 +15,8 @@ from urllib.parse import unquote, urlsplit
 FABLE = ("claude-fable-5-2", "max")
 OPUS = ("claude-opus-5-5", "max")
 SONNET = ("claude-sonnet-5-5", "max")
+# The lean walker drives the running app and takes screenshots; it needs less reasoning.
+SONNET_WALK = ("claude-sonnet-5-5", "high")
 # Report-only roles may read and search local files, nothing else.
 READ_ONLY_TOOLS = frozenset({"Read", "Grep", "Glob"})
 REPORT_ONLY_DENIED = frozenset({"Edit", "Write", "NotebookEdit", "Bash", "Agent", "WebFetch", "WebSearch"})
@@ -32,6 +34,10 @@ SKILLS = {
             "i2e-opus-implementer": (*OPUS, None, WORKER_DENIED),
             "i2e-opus-doubt-reviewer": (*OPUS, READ_ONLY_TOOLS, REPORT_ONLY_DENIED),
             "i2e-opus-security-auditor": (*OPUS, READ_ONLY_TOOLS, REPORT_ONLY_DENIED),
+            "i2e-fable-plan-check": (*FABLE, READ_ONLY_TOOLS, REPORT_ONLY_DENIED),
+            "i2e-fable-lean-reviewer": (*FABLE, READ_ONLY_TOOLS, REPORT_ONLY_DENIED),
+            "i2e-sonnet-worker": (*SONNET, None, WORKER_DENIED),
+            "i2e-sonnet-walker": (*SONNET_WALK, None, WORKER_DENIED),
         },
     },
     "i2e-opus-sonnet": {

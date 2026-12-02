@@ -2,7 +2,7 @@
 
 ## Lanes and subagents
 
-This profile uses two model/effort lanes only:
+The full profile uses two model/effort lanes only:
 
 - `claude-opus-5-5` / `max`: the continuing working session (intake, exploration,
   research, implementation, tests, end-to-end proof, repairs, evidence, handoff),
@@ -10,6 +10,14 @@ This profile uses two model/effort lanes only:
   audit when a change needs one.
 - `claude-fable-5-2` / `max`: the substantive initial plan and test strategy,
   material replanning, and the main code review.
+
+The lean profile keeps the Opus working session, at the effort the root runs, and
+uses these lanes for its subagents ([lean profile guide](lean-profile.md)):
+
+- `claude-fable-5-2` / `max`: the one plan check and the one main code review.
+- `claude-sonnet-5-5` / `max`: workers for the task groups that the working session
+  delegates.
+- `claude-sonnet-5-5` / `high`: the walker that collects the screenshot proof.
 
 In Claude Code a subagent's model and effort come from its definition. The bundled
 definitions pin them, and the package installer registers them as user-level
@@ -21,11 +29,16 @@ agents:
 | [`i2e-fable-planner`](../agents/i2e-fable-planner.md) | Fable 5.2 / max | Read-only | Initial plan, material replan |
 | [`i2e-opus-doubt-reviewer`](../agents/i2e-opus-doubt-reviewer.md) | Opus 5.5 / max | Read-only | Approved decision challenge |
 | [`i2e-opus-security-auditor`](../agents/i2e-opus-security-auditor.md) | Opus 5.5 / max | Read-only | Triggered security audit |
-| [`i2e-fable-final-reviewer`](../agents/i2e-fable-final-reviewer.md) | Fable 5.2 / max | Read-only | Main code review |
+| [`i2e-fable-final-reviewer`](../agents/i2e-fable-final-reviewer.md) | Fable 5.2 / max | Read-only | Main code review (full) |
+| [`i2e-fable-plan-check`](../agents/i2e-fable-plan-check.md) | Fable 5.2 / max | Read-only | Plan check before code (lean) |
+| [`i2e-sonnet-worker`](../agents/i2e-sonnet-worker.md) | Sonnet 5.5 / max | All but Agent | Delegated task group (lean) |
+| [`i2e-sonnet-walker`](../agents/i2e-sonnet-walker.md) | Sonnet 5.5 / high | All but Agent | Screenshot walk and proof table (lean) |
+| [`i2e-fable-lean-reviewer`](../agents/i2e-fable-lean-reviewer.md) | Fable 5.2 / max | Read-only | One main code review (lean) |
 
 Read-only subagents may use only Read, Grep, and Glob; their definitions also deny
-Edit, Write, NotebookEdit, Bash, Agent, WebFetch, and WebSearch. The implementer
-keeps the session's tools except Agent, so only the coordinator starts subagents.
+Edit, Write, NotebookEdit, Bash, Agent, WebFetch, and WebSearch. The implementer, the
+Sonnet worker, and the walker keep the session's tools except Agent, so only the
+coordinator starts subagents.
 The Agent tool's per-call `model` and `effort` arguments override a definition, so
 pass neither. The `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` and `CLAUDE_CODE_EFFORT_LEVEL`
 environment variables also override the pins; when either is set, record it and do
@@ -45,9 +58,11 @@ skill does not provide model access, subscriptions, or quota.
 ## Root and the continuing working session
 
 The root session is the coordinator: it dispatches every subagent, relays results,
-asks the user, and keeps the run record. If the root runs `claude-opus-5-5` at max
-effort, as its environment or the user states, it is also the continuing working
-session; treat an unknown effort as not max. Otherwise, start one
+asks the user, and keeps the run record. In the full profile, if the root runs
+`claude-opus-5-5` at max effort, as its environment or the user states, it is also the
+continuing working session; treat an unknown effort as not max. In the lean profile,
+the root is the working session when it runs `claude-opus-5-5` at any effort; record
+the effort as stated, or as unknown. Otherwise, start one
 `i2e-opus-implementer` at intake, continue that same subagent with SendMessage for
 every ordinary phase, and record its agent ID as the working session. In that case
 the root makes no edits to the project repository and produces no checks; it
@@ -91,8 +106,8 @@ a slot on duplicate verification of unchanged inputs.
 
 ## Plan
 
-After intake and the pre-plan failure consultation, start a fresh
-`i2e-fable-planner` with the real contract, evidence, and matching library entries.
+In the full profile, after intake and the pre-plan failure consultation, start a
+fresh `i2e-fable-planner` with the real contract, evidence, and matching library entries.
 It returns the approach, exact scope, acceptance mapping, required checks, test
 strategy, risks, and decisions, and flags the hard-to-reverse decisions that may
 deserve a doubt review. Save its exact response in the private task directory. The
@@ -106,6 +121,10 @@ duties, rerun the affected proof, and do not treat the later plan as approval fo
 earlier writes.
 
 ## Doubt reviews need the user's approval
+
+This section and the next apply to the full profile. The lean profile has no doubt
+review and no security audit; its plan check and single review follow the
+[lean profile guide](lean-profile.md).
 
 A doubt review is worth its cost only for a decision that is hard to reverse or has
 a wide blast radius: a data or persistence format, a migration, a public API or
@@ -178,9 +197,11 @@ no external authority.
 
 ## Cost accounting
 
-Optimize cost per accepted result. A typical run starts two Fable subagents (the
-plan and the main review), plus only the doubt reviews the user approves and a
-security audit when a trigger applies. Record actual model/effort,
+Optimize cost per accepted result. A lean run starts two Fable subagents (the plan
+check and the one review), one Sonnet walker, and Sonnet workers only for delegated
+task groups. A full run starts two Fable subagents (the plan and the main review),
+plus only the doubt reviews the user approves and a security audit when a trigger
+applies. Record actual model/effort,
 input/cached/output usage, reasoning usage if exposed, elapsed time, repair count,
 and proof quality. Include root coordination, workers, reviews, retries, and
 evaluation in comparisons. Do not count cached input twice, or add reasoning output

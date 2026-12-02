@@ -1,6 +1,6 @@
 ---
 name: i2e-fable-final-reviewer
-description: Fable 5.2 max-effort main code reviewer for the i2e-fable-opus Issue-to-Edit workflow. Use only for the main code review of the final candidate and its later rounds.
+description: Fable 5.2 max-effort main code reviewer for the full profile of the i2e-fable-opus Issue-to-Edit workflow. Use only for the main code review of a full-profile run's final candidate and its later rounds.
 model: claude-fable-5-2
 effort: max
 tools: Read, Grep, Glob

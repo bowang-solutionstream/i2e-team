@@ -26,6 +26,7 @@ SHARED_GUIDE = Path("references") / "library.md"
 PLANNER = "i2e-fable-planner"
 IMPLEMENTER = "i2e-opus-implementer"
 AUDITOR = "i2e-opus-security-auditor"
+WALKER = "i2e-sonnet-walker"
 READ_ONLY = "Read, Grep, Glob"
 REPORT_DENY = "Edit, Write, NotebookEdit, Bash, Agent, WebFetch, WebSearch"
 # Agent name -> (model, tools, disallowedTools); None omits the tools field.
@@ -35,7 +36,13 @@ AGENTS = {
     IMPLEMENTER: ("claude-opus-5-5", None, "Agent"),
     "i2e-opus-doubt-reviewer": ("claude-opus-5-5", READ_ONLY, REPORT_DENY),
     AUDITOR: ("claude-opus-5-5", READ_ONLY, REPORT_DENY),
+    "i2e-fable-plan-check": ("claude-fable-5-2", READ_ONLY, REPORT_DENY),
+    "i2e-fable-lean-reviewer": ("claude-fable-5-2", READ_ONLY, REPORT_DENY),
+    "i2e-sonnet-worker": ("claude-sonnet-5-5", None, "Agent"),
+    WALKER: ("claude-sonnet-5-5", None, "Agent"),
 }
+# Agents pinned below max effort; every other agent pins max.
+EFFORTS = {WALKER: "high"}
 VALID_PROPERTY = """---
 id: prop-json-round-trip
 kind: property
@@ -164,7 +171,7 @@ description: Coordinate issue implementation with explicit model roles.
 Follow the [role instructions](references/roles.md) and [task form](templates/task.md).
 """)
         for name, (model, tools, denied) in AGENTS.items():
-            self.write_agent(name, model, tools=tools, denied=denied)
+            self.write_agent(name, model, EFFORTS.get(name, "max"), tools=tools, denied=denied)
         self.write(self.main / "references" / "roles.md", "# Roles\n\nCoordinate work using the approved role contract.\n")
         # The pinned guides link back to the adaptation boundary.
         self.write(self.main / "references" / "native-adaptation.md", "# Adaptation\n\nGuides are references only.\n")
@@ -355,6 +362,15 @@ Follow the delegated contract.
         self.cli("validate.py")
         self.write_agent(IMPLEMENTER, "claude-fable-5-2", denied="Agent")
         self.cli("validate.py", success=False)
+
+    def test_walker_pins_its_lower_effort(self) -> None:
+        for effort in ("max", "medium"):
+            with self.subTest(effort=effort):
+                self.write_agent(WALKER, "claude-sonnet-5-5", effort, denied="Agent")
+                result = self.cli("validate.py", success=False)
+                self.assertIn(f"Subagent {WALKER} must pin", result.stderr)
+        self.write_agent(WALKER, "claude-sonnet-5-5", "high", denied="Agent")
+        self.cli("validate.py")
 
     def test_report_only_agents_cannot_edit_run_commands_or_fetch(self) -> None:
         for tools in ("Read, Grep, Glob, Edit", "Read, Bash", "Read, Write", "Read,", "Agent", "Read, WebFetch"):

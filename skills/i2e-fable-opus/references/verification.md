@@ -47,8 +47,8 @@ as a deviation, never as test-first.
 
 ## Doubt reviews
 
-A doubt review challenges one hard-to-reverse decision before work depends on it,
-and runs only with the user's approval;
+In the full profile, a doubt review challenges one hard-to-reverse decision before
+work depends on it, and runs only with the user's approval;
 [model routing](model-routing.md#doubt-reviews-need-the-users-approval) says when to
 propose one and what to tell the user. Give the reviewer a neutral question. It
 cannot be an author or contributor of the decision, and self-review by the working
@@ -123,7 +123,7 @@ again on its own. Record the evidence for each, or why it does not apply.
 
 ## Security audit
 
-When the change touches a trust boundary listed in
+In the full profile, when the change touches a trust boundary listed in
 [model routing](model-routing.md#security-audit-and-main-code-review), a fresh
 `i2e-opus-security-auditor` reviews it after the final proof. Its report gives
 `PASS`, `BLOCKED`, or `INCOMPLETE`, with findings that have `id`, `severity`
@@ -134,8 +134,10 @@ readiness until it is resolved and the auditor confirms the fix.
 
 ## Main code review and completion
 
-The fresh `i2e-fable-final-reviewer` is the main reviewer. It gets the contract, the
-plan, the current diff, relevant callers, tests and raw check output, end-to-end and
+In a lean run, one fresh `i2e-fable-lean-reviewer` gives the only review round, and
+the run closes as the [lean profile guide](lean-profile.md#close-the-run) describes.
+In a full run, the fresh `i2e-fable-final-reviewer` is the main reviewer. It gets the
+contract, the plan, the current diff, relevant callers, tests and raw check output, end-to-end and
 blind-spot evidence, failure consultations, base-revision copies of `REVIEW.md` and
 the reliability checklist, the adopted library rules that match, the doubt-review
 outcomes and any declined or unasked review, and the security report if one ran. It
@@ -168,9 +170,12 @@ Before reporting completion, check the record for consistency:
   ever-applicable case has a passing regression check on the final candidate;
 - every blind-spot check that applies has its evidence on the final candidate, and
   every one that does not has its reason;
-- every doubt review the user approved is resolved, and every declined or unasked
-  one is recorded;
-- the security audit, when a trigger applied, passed on the final candidate;
+- in a full run, every doubt review the user approved is resolved, every declined or
+  unasked one is recorded, and the security audit, when a trigger applied, passed on
+  the final candidate;
+- in a lean run, the plan-check findings are resolved or declined with a reason,
+  every deliverable has its screenshots and tests in the proof table on the final
+  candidate, and every must-fix review finding is fixed and proven;
 - the main review approves the final candidate;
 - the actual subagents, models, and efforts are recorded, with any missing lane.
 

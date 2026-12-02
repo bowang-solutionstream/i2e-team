@@ -1,6 +1,6 @@
 ---
 name: i2e-opus-security-auditor
-description: Opus 5.5 max-effort security auditor for the i2e-fable-opus Issue-to-Edit workflow. Report-only audit of trust boundaries, permissions, sensitive data, and security defects. Use only when that workflow's change touches a trust boundary, or for a read-only security review.
+description: Opus 5.5 max-effort security auditor for the i2e-fable-opus Issue-to-Edit workflow. Report-only audit of trust boundaries, permissions, sensitive data, and security defects. Use only when a full-profile run's change touches a trust boundary, or for a read-only security review the user asks for.
 model: claude-opus-5-5
 effort: max
 tools: Read, Grep, Glob
