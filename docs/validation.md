@@ -1,5 +1,19 @@
 # Validation evidence
 
+## Fable escalation agents of i2e-opus-sonnet-lean — 2026-12-03
+
+- The `i2e-opus-sonnet-lean` branch gave `i2e-opus-sonnet` a checking-model rule: its
+  lean checks run on Opus by default, and two new Fable 5.2 agents,
+  `i2e-fable-escalated-plan-check` and `i2e-fable-escalated-reviewer`, take the plan
+  check or the review when the rule picks Fable. The shared validator and tests now
+  pin both. Their names differ from this skill's Fable agents.
+- `python3 scripts/validate.py` passes, and the tests pass: 49 run, and the 4 that
+  need the `i2e-opus-sonnet` skill are skipped.
+- With both lean bundles in one copy of the repository, `validate.py` passes for both
+  skills, all 49 tests run with none skipped, and the installer puts both skills side
+  by side in an empty Claude config directory, where `--check` passes and the 17
+  installed agent names are all different.
+
 ## Paired with i2e-opus-sonnet-lean — 2026-12-02
 
 - The `i2e-opus-sonnet-lean` branch gives `i2e-opus-sonnet` a lean profile with the

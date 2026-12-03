@@ -49,6 +49,8 @@ SONNET_AGENTS = {
     "i2e-opus-lean-reviewer": ("claude-opus-5-5", READ_ONLY, REPORT_DENY),
     "i2e-sonnet-lean-worker": ("claude-sonnet-5-5", None, "Agent"),
     SONNET_WALKER: ("claude-sonnet-5-5", None, "Agent"),
+    "i2e-fable-escalated-plan-check": ("claude-fable-5-2", READ_ONLY, REPORT_DENY),
+    "i2e-fable-escalated-reviewer": ("claude-fable-5-2", READ_ONLY, REPORT_DENY),
 }
 # Agents pinned below max effort; every other agent pins max.
 EFFORTS = {WALKER: "high", SONNET_WALKER: "high"}
@@ -726,6 +728,10 @@ class SonnetPackageTests(ToolTestCase):
             ("i2e-opus-lean-reviewer", "disallowedTools: Edit, ", "disallowedTools: ", "must list"),
             ("i2e-sonnet-lean-worker", "disallowedTools: Agent\n", "disallowedTools: WebFetch\n", "must list"),
             (SONNET_WALKER, "effort: high\n", "effort: max\n", "must pin"),
+            ("i2e-fable-escalated-plan-check", "model: claude-fable-5-2\n", "model: claude-opus-5-5\n",
+             "must pin"),
+            ("i2e-fable-escalated-reviewer", "tools: Read, Grep, Glob\n", "tools: Read, Grep, Glob, Bash\n",
+             "must be report-only"),
         )
         for name, old, new, message in cases:
             path = self.main / "agents" / f"{name}.md"
