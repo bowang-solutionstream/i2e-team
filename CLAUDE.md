@@ -11,10 +11,11 @@ implements. In the default lean profile, the Opus lead writes the spec, plan, an
 list; a fresh Opus plan check reads them before code; one continuing Sonnet worker
 builds the tasks, with more only for parallel groups on separate files; a Sonnet
 walker collects the screenshot proof; and one fresh Opus review round closes the run.
-In the full profile, which runs on request, the Opus lead reviews each Sonnet slice
-until approval, with a fresh Opus reviewer for consequential changes. Keep the
-subagents' pins and tool limits, user authority, repository requirements, and honest
-completion states.
+Fable 5.2 takes the plan check or the review only under the checking-model rule in
+`references/lean-profile.md`. In the full profile, which runs on request, the Opus
+lead reviews each Sonnet slice until approval, with a fresh Opus reviewer for
+consequential changes. Keep the subagents' pins and tool limits, user authority,
+repository requirements, and honest completion states.
 
 `scripts/`, `tests/`, `library-template/`, `.gitignore`,
 `docs/github-actions-validate.yml`, and `references/library.md` are shared with the

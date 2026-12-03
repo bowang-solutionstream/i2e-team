@@ -1,5 +1,30 @@
 # Validation evidence
 
+## Fable escalation — 2026-12-03
+
+- At the owner's request, the lean profile gained a checking-model rule. The plan
+  check and the review run on Opus 5.5 by default. Fable 5.2 takes the plan check of a
+  change that is hard to reverse, has two or more decisions the lead is not sure
+  about, is large, or that the user makes a priority; it takes the review only of a
+  hard-to-reverse change or when the user asks. The lead records the choice and the
+  deciding condition and tells the user before the check starts.
+- The bundle went from six subagents to eight: `i2e-fable-escalated-plan-check` and
+  `i2e-fable-escalated-reviewer` (Fable 5.2, max, read-only). They are the Opus plan
+  check and lean reviewer with the Fable pin, and they start with the condition that
+  chose them. Their names differ from the Fable agents of `i2e-fable-opus`, so both
+  skills can still be installed together.
+- The shared validator pins both. `python3 scripts/validate.py` passes, and the tests
+  pass: 49 run, and the 41 that need the `i2e-fable-opus` skill are skipped. Three
+  defects introduced into the validator one at a time (the Fable plan check left out,
+  the Fable reviewer allowed every tool, the Fable plan check pinned to Opus) each
+  failed the tests.
+- With both lean bundles in one copy of the repository, `validate.py` passes for both
+  skills, all 49 tests run with none skipped, and the installer puts both skills side
+  by side in an empty Claude config directory, where `--check` passes and the 17
+  installed agent names are all different.
+- These are structural checks. The rule has not yet run in a real workflow, and the
+  two new agents have not yet been smoke-tested in an installed copy.
+
 ## Lean profile — 2026-12-02
 
 - At the owner's request, `i2e-opus-sonnet` gained a lean profile, now the default for

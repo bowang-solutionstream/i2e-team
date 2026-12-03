@@ -1,11 +1,12 @@
 # Lean profile
 
 The lean profile is the default for implementation. The Opus lead scopes the change
-and writes the spec, plan, and task list. One fresh Opus plan check reads them before
-any product code. One continuing Sonnet worker builds the tasks, and more workers run
+and writes the spec, plan, and task list. One fresh plan check reads them before any
+product code. One continuing Sonnet worker builds the tasks, and more workers run
 only for parallel groups on separate files. A Sonnet walker collects screenshot proof
-of each deliverable, and one fresh Opus review closes the run. The lean profile has no
-second review round.
+of each deliverable, and one fresh review closes the run. Both checks run on Opus 5.5,
+unless a fixed rule moves one of them to Fable 5.2. The lean profile has no second
+review round.
 
 ## Choose the profile
 
@@ -15,6 +16,33 @@ data migration or a change to a saved format, an authentication, permission, or
 tenant boundary, a public API or schema that other teams use, a deletion of user
 data, or an irreversible external effect. Record the profile and the reason in the
 run record. Read-only requests and tiny edits stay proportionate, as the skill says.
+
+## Choose the checking model
+
+The plan check and the review run on Opus 5.5 by default, as `i2e-opus-plan-check`
+and `i2e-opus-lean-reviewer`. Fable 5.2 costs more per token, so the lead moves a
+check to Fable only by this rule, once the spec, plan, and tasks are written:
+
+- The plan check runs on Fable, as `i2e-fable-escalated-plan-check`, when at least
+  one of these holds:
+  - **Hard to reverse.** The change includes a data migration or a change to a saved
+    format, an authentication, permission, or tenant boundary, a public API or schema
+    that other teams use, a deletion of user data, or an irreversible external effect.
+  - **Unsure decisions.** `plan.md` has two or more decisions that the lead is not
+    sure about: two designs that both look right, or a behavior that neither the spec
+    nor the code settles. Mark them in `plan.md`.
+  - **Large.** `tasks.md` has about 15 or more tasks, or the change touches several
+    modules or layers that must agree.
+  - **Priority.** The user marks the change as a priority or asks for Fable.
+- The review runs on Fable, as `i2e-fable-escalated-reviewer`, only when the change is
+  hard to reverse or the user asks for it.
+
+Decide from the spec files, not from how sure the plan feels: an author tends to rate
+its own plan as safer than it is. Write the choice and the condition that decided it
+in `plan.md` and the run record, and tell the user in one line before the check
+starts; the user can change it. Give a Fable check the condition in its packet, so
+that it looks there first. A hard-to-reverse change also makes the lead propose the
+full profile; this rule applies when the user keeps the lean profile.
 
 ## 1. Library and intake
 
@@ -56,15 +84,19 @@ profile works best with an auto-compact window of about 400K tokens
 (`autoCompactWindow` in the Claude Code settings), so the session compacts well before
 its context gets slow and costly. The skill does not change settings.
 
+When the spec files are written, choose the checking model as
+[the rule](#choose-the-checking-model) says.
+
 ## 3. Plan check
 
 After `tasks.md` is written and before any product code, start one fresh
-`i2e-opus-plan-check`. Give it the absolute paths of the spec files and of the
-source files they name, the matching library entries, and `REVIEW.md` when it exists.
-Do not give it the conversation. It answers three questions: does the plan meet every
-deliverable with a check that can decide it, is there a simpler path, and how do the
-riskiest decisions, at most two, break. It also checks that the tasks can be handed
-to workers.
+`i2e-opus-plan-check`, or `i2e-fable-escalated-plan-check` when the rule picks Fable.
+Give it the absolute paths of the spec files and of the source files they name, the
+matching library entries, `REVIEW.md` when it exists, and, for a Fable check, the
+condition that chose it. Do not give it the conversation. It answers three questions:
+does the plan meet every deliverable with a check that can decide it, is there a
+simpler path, and how do the riskiest decisions, at most two, break. It also checks
+that the tasks can be handed to workers.
 
 Update the spec, plan, and tasks for every Required finding. Record the reason for
 each Optional finding that you do not take. There is no second check. If a finding
@@ -110,11 +142,13 @@ linter once. If the rebase brought in changes near this work, run the walk again
 
 ## 7. One review
 
-Start one fresh `i2e-opus-lean-reviewer`. It must not be the lead or a session that
-wrote the plan or the code. Give it the absolute paths of the spec files, the
-plan-check findings and what happened to each, the diff against the base, the raw
-output of the full checks, the walk folder and its `README.md`, `REVIEW.md` when it
-exists, the matching library rules, and the path of [verification](verification.md).
+Start one fresh `i2e-opus-lean-reviewer`, or `i2e-fable-escalated-reviewer` when the
+rule picks Fable for the review. It must not be the lead or a session that wrote the
+plan or the code. Give it the absolute paths of the spec files, the plan-check
+findings and what happened to each, the diff against the base, the raw output of the
+full checks, the walk folder and its `README.md`, `REVIEW.md` when it exists, the
+matching library rules, the path of [verification](verification.md), and, for a
+Fable review, the reason for it.
 
 Each finding has a severity and an "affects function" flag. Fix every must-fix
 finding: each Critical and Required finding, and each Optional finding that affects
@@ -162,6 +196,7 @@ the full-suite output and the walk's `README.md`. A run without an APPROVE, such
 REVISE that the user chose not to review again, does not publish to the library.
 
 Report the outcome, the proof table, the actual routing (each subagent's role, model,
-effort, and agent ID), the plan-check and review findings with what happened to each,
-the follow-ups, and the usage when it is available. Report an APPROVE whose fixes were
-proven by tests and the walk, but not reviewed again, in those words.
+effort, and agent ID), the checking model of the plan check and of the review with
+the condition that chose it, the plan-check and review findings with what happened
+to each, the follow-ups, and the usage when it is available. Report an APPROVE whose
+fixes were proven by tests and the walk, but not reviewed again, in those words.

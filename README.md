@@ -13,15 +13,22 @@ hold the Fable and Opus workflow for Claude Code with and without it; and
 holds the Astra and Sol workflow for Codex.
 
 The default **lean profile** keeps one Opus lead from scoping to proof, has Sonnet do
-the building and the walk, and spends one fresh Opus check before code and one after:
+the building and the walk, and spends one fresh check before code and one after. The
+checks run on Opus 5.5 unless a fixed rule moves one of them to Fable 5.2:
 
 | Step | Agent | Responsibility |
 | --- | --- | --- |
 | 1 | Opus 5.5 lead: the session itself, or the `i2e-opus-lead` subagent | Fetch the library, scope the issue, and write the spec, plan, and task list. |
-| 2 | Fresh Opus 5.5 Max plan check | Before any code, check that every deliverable has a deciding check, look for a simpler path, and find how the riskiest decisions, at most two, break. |
+| 2 | Fresh Opus 5.5 Max plan check, or Fable 5.2 Max when the rule below picks it | Before any code, check that every deliverable has a deciding check, look for a simpler path, and find how the riskiest decisions, at most two, break. |
 | 3 | One continuing Sonnet 5.5 Max worker, and another only for each parallel group on separate files | Build the tasks test-first; the lead keeps the critical tasks, reads each diff, and runs the tests. |
 | 4 | Fresh Sonnet 5.5 High walker | Walk the running app through each deliverable, and save numbered screenshots with a proof table. |
-| 5 | Fresh Opus 5.5 Max reviewer | Give the one review round. The lead has the Critical, Required, and functional Optional findings fixed, proves each fix, and runs the tests and the walk again. |
+| 5 | Fresh Opus 5.5 Max reviewer, or Fable 5.2 Max for a hard-to-reverse change | Give the one review round. The lead has the Critical, Required, and functional Optional findings fixed, proves each fix, and runs the tests and the walk again. |
+
+At the end of scoping, the lead picks the checking model by a fixed rule and tells you
+which model and why; you can change it. Fable 5.2 Max takes the plan check when the
+change is hard to reverse, the plan has two or more decisions the lead is not sure
+about, the work has about 15 or more tasks or spans several modules, or you make it a
+priority. It takes the review only for a hard-to-reverse change, or when you ask.
 
 You see the proof table and the screenshots before the pull request opens. The lean
 profile has no second review round.
@@ -51,8 +58,9 @@ not an official upstream release or endorsement.
 ## Start on another machine
 
 You need Git, Python 3.10 or later, and Claude Code with subagent support and access
-to `claude-opus-5-5` and `claude-sonnet-5-5`. The lean walk also needs Node 22 or
-later and Chrome or Chromium, unless the project has its own end-to-end setup.
+to `claude-opus-5-5` and `claude-sonnet-5-5`, and to `claude-fable-5-2` for the checks
+that the rule moves to Fable. The lean walk also needs Node 22 or later and Chrome or
+Chromium, unless the project has its own end-to-end setup.
 
 ```sh
 git clone --branch i2e-opus-sonnet-lean https://github.com/bowang-solutionstream/i2e-team.git i2e-opus-sonnet-lean

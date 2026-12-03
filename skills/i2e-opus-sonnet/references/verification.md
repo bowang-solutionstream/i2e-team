@@ -51,7 +51,9 @@ change was weakened without the contract allowing it.
 
 Scale review to risk. In the full profile, the Opus lead can review normal Sonnet
 work, and a fresh Opus reviewer checks consequential or hard-to-reverse changes. In
-the lean profile, one fresh `i2e-opus-lean-reviewer` gives the only review round, and
+the lean profile, one fresh `i2e-opus-lean-reviewer` gives the only review round, or
+`i2e-fable-escalated-reviewer` when the
+[checking-model rule](lean-profile.md#choose-the-checking-model) picks Fable, and
 the run closes as the [lean profile guide](lean-profile.md#close-the-run) describes.
 Review should identify
 concrete failures and necessary repairs; distinguish optional preferences from

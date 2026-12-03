@@ -1,6 +1,6 @@
 ---
 name: i2e-opus-sonnet
-description: Run an Issue-to-Edit workstream in which Opus 5.5 leads, decides, and reviews, and Sonnet 5.5 implements. In the default lean profile the Opus lead writes the spec, plan, and task list, a fresh Opus plan check reads them before code, a continuing Sonnet worker builds the tasks, a Sonnet walker saves screenshot proof of each deliverable, and one fresh Opus review closes the run; the full profile, on request, has Opus review each Sonnet slice until approval. Use for /i2e-opus-sonnet, requests for the i2e-opus-sonnet workflow, issues, PRs, and repository changes where Opus leads and Sonnet implements, or reflecting on the shared i2e property and rule library.
+description: Run an Issue-to-Edit workstream in which Opus 5.5 leads, decides, and reviews, and Sonnet 5.5 implements. In the default lean profile the Opus lead writes the spec, plan, and task list, a fresh Opus plan check reads them before code, a continuing Sonnet worker builds the tasks, a Sonnet walker saves screenshot proof of each deliverable, and one fresh Opus review closes the run; by a fixed rule, Fable 5.2 takes the plan check of a hard-to-reverse, uncertain, large, or priority change, and the review of a hard-to-reverse one. The full profile, on request, has Opus review each Sonnet slice until approval. Use for /i2e-opus-sonnet, requests for the i2e-opus-sonnet workflow, issues, PRs, and repository changes where Opus leads and Sonnet implements, or reflecting on the shared i2e property and rule library.
 ---
 
 # I2E Opus Sonnet
@@ -9,7 +9,7 @@ First, run the [library fetch](scripts/fetch_library.py) before project inspecti
 
 Deliver the requested outcome with one continuing Issue-to-Edit contract. This
 package contains the workflow, issue, engineering, verification, walk, and handoff
-guidance and six pinned subagents; no other workflow skill or issue-to-edit
+guidance and eight pinned subagents; no other workflow skill or issue-to-edit
 repository is required. Repository-specific instructions and acceptance requirements
 still apply.
 
@@ -24,9 +24,11 @@ for the retained upstream attribution; no upstream installation is required.
 | --- | --- | --- | --- |
 | Both | Intake, contract, decisions, integration, proof, handoff | `claude-opus-5-5` | The root session, or one continuing `i2e-opus-lead` |
 | Lean | Plan check of the spec, plan, and tasks, before code | `claude-opus-5-5` / `max` | `i2e-opus-plan-check` |
+| Lean | The plan check, when the [checking-model rule](references/lean-profile.md#choose-the-checking-model) picks Fable | `claude-fable-5-2` / `max` | `i2e-fable-escalated-plan-check` |
 | Lean | Building the tasks, test-first | `claude-sonnet-5-5` / `max` | One continuing `i2e-sonnet-lean-worker`; another only for each `[P]` group |
 | Lean | Walk of the running app with numbered screenshots | `claude-sonnet-5-5` / `high` | `i2e-sonnet-lean-walker` |
 | Lean | One main code review | `claude-opus-5-5` / `max` | `i2e-opus-lean-reviewer` |
+| Lean | The review, when the same rule picks Fable | `claude-fable-5-2` / `max` | `i2e-fable-escalated-reviewer` |
 | Full | Bounded implementation slices | `claude-sonnet-5-5` / `max` | `i2e-sonnet-implementer` |
 | Full | Review of each slice until approval; a fresh reviewer for consequential changes | `claude-opus-5-5` / `max` | The lead, or a fresh `i2e-opus-lead` |
 
@@ -82,11 +84,15 @@ Follow the [lean profile guide](references/lean-profile.md) step by step.
    `plan.md` (approach, decisions with IDs, tests, and the walk), and `tasks.md`
    (tasks with their files, `[P]` on parallel groups, and the critical tasks it
    keeps), in the repository's Spec Kit folder or the private run directory. The
-   state lives in these files.
-3. One fresh Opus plan check reads only those files and the code they name. It checks
-   every deliverable for a deciding check, looks for a simpler path, and finds how the
-   riskiest decisions, at most two, break. The lead updates the plan for each
-   Required finding. There is no second check.
+   state lives in these files. It then picks the checking model by the
+   [rule](references/lean-profile.md#choose-the-checking-model): Opus by default, and
+   Fable 5.2 for the plan check of a hard-to-reverse, uncertain, large, or priority
+   change and for the review of a hard-to-reverse one. It records the choice and tells
+   the user.
+3. One fresh plan check, on the chosen model, reads only those files and the code they
+   name. It checks every deliverable for a deciding check, looks for a simpler path,
+   and finds how the riskiest decisions, at most two, break. The lead updates the plan
+   for each Required finding. There is no second check.
 4. One continuing Sonnet worker builds the tasks test-first, group by group; another
    worker runs only for a `[P]` group on separate files. The lead builds the tasks it
    kept, reads each diff, runs the tests, and ticks the tasks.
@@ -96,9 +102,9 @@ Follow the [lean profile guide](references/lean-profile.md) step by step.
    ([walk guide](references/walk.md)).
 6. The lead rebases onto the base branch, then runs the full test suite, build, and
    linter once.
-7. One fresh Opus lean reviewer gives the only review round. The lead has each
-   Critical and Required finding and each Optional finding that affects function
-   fixed, proves each fix, and lists the rest as follow-ups.
+7. One fresh lean reviewer, on the chosen model, gives the only review round. The lead
+   has each Critical and Required finding and each Optional finding that affects
+   function fixed, proves each fix, and lists the rest as follow-ups.
 8. It runs the affected tests, the full checks, and the walk again on the final
    candidate.
 9. It completes the proof table (each deliverable, its screenshots, its tests, and

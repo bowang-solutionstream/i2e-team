@@ -10,6 +10,7 @@ existing issue or workspace handoff location when suitable. Do not store secrets
 - Existing authority and any action-specific missing decision:
 - Acceptance criteria and corresponding proof:
 - Spec, plan, and task list (lean): paths and decision IDs:
+- Checking model (lean): Opus or Fable for the plan check and for the review, and the condition that chose Fable:
 - Plan check (lean): verdict, findings, and what changed or why not:
 - Verification assets (verify skill, feature map, REVIEW.md, checklist, check commands):
 - Worker ownership and integration dependencies:

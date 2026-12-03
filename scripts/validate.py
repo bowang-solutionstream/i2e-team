@@ -49,6 +49,9 @@ SKILLS = {
             "i2e-opus-lean-reviewer": (*OPUS, READ_ONLY_TOOLS, REPORT_ONLY_DENIED),
             "i2e-sonnet-lean-worker": (*SONNET, None, WORKER_DENIED),
             "i2e-sonnet-lean-walker": (*SONNET_WALK, None, WORKER_DENIED),
+            # Fable 5.2 takes a lean check only when the lead's checking-model rule picks it.
+            "i2e-fable-escalated-plan-check": (*FABLE, READ_ONLY_TOOLS, REPORT_ONLY_DENIED),
+            "i2e-fable-escalated-reviewer": (*FABLE, READ_ONLY_TOOLS, REPORT_ONLY_DENIED),
         },
     },
 }
